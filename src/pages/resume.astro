@@ -84,6 +84,16 @@ const drafts = allQuests.filter((q) => q.draft).length;
 	</main>
 
 	<script>
-		document.getElementById('print')?.addEventListener('click', () => window.print());
+		// The browsers built into apps (Instagram, LinkedIn, TikTok and the like) ignore window.print(),
+		// so say what to do there instead of leaving a button that does nothing.
+		const btn = document.getElementById('print');
+		const ua = navigator.userAgent;
+		const inApp =
+			/; wv\)|FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|BytedanceWebview|musical_ly/.test(ua) ||
+			(/iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua));
+		btn?.addEventListener('click', () => {
+			if (inApp) btn.textContent = 'Open in Safari or Chrome to save a PDF';
+			else window.print();
+		});
 	</script>
 </Base>

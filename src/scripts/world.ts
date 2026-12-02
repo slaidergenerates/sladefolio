@@ -114,6 +114,9 @@ function start(world: HTMLElement) {
 		q: Quest;
 		t0: number;
 		t1: number;
+		/** Where the lane runs on the page: from y0 at its stop up to y1 where it ends (y1 is the smaller number). */
+		y0: number;
+		y1: number;
 	}
 	let px = 2;
 	let W = 0;
@@ -268,9 +271,9 @@ function start(world: HTMLElement) {
 			if (!q.end) continue;
 			const t0 = months(q.start);
 			const t1 = months(q.end);
-			lanes.push({ q, t0, t1 });
 			const y0 = s.y;
 			const y1 = Math.max(endY, Math.min(y0 - px * 16, dateToY(t1)));
+			lanes.push({ q, t0, t1, y0, y1 });
 			let slot = slotEnds.findIndex((end) => end > y0 + px * 8);
 			if (slot < 0) slot = slotEnds.length;
 			slotEnds[slot] = y1;
@@ -419,16 +422,11 @@ function start(world: HTMLElement) {
 	}
 
 	function renderHud() {
-		const t = Math.round(yToDate(trackY));
-		if (t === lastMonth) return;
-		lastMonth = t;
-		const stage = stages.find((s) => s.id === currentZone);
-		if (hudZone && stage) {
-			// Just the point in time: the worlds themselves carry no labels, only the title cards do.
-			hudZone.textContent = stage.kind === 'spawn' ? stage.era : `${MONTHS[t % 12]} ${Math.floor(t / 12)}`;
-		}
+		// The colour key names the gigs whose lane is beside the character right now. It goes by
+		// position, not date: several stops share a month, so a date alone would list a gig for
+		// screens before its lane starts and after it ends.
 		if (hudGigs) {
-			const active = lanes.filter((l) => l.t0 <= t && t <= l.t1);
+			const active = lanes.filter((l) => trackY <= l.y0 && trackY >= l.y1);
 			const key = active.map((l) => l.q.id).join();
 			if (hudGigs.dataset.key !== key) {
 				hudGigs.dataset.key = key;
@@ -440,6 +438,14 @@ function start(world: HTMLElement) {
 					hudGigs.appendChild(li);
 				}
 			}
+		}
+		const t = Math.round(yToDate(trackY));
+		if (t === lastMonth) return;
+		lastMonth = t;
+		const stage = stages.find((s) => s.id === currentZone);
+		if (hudZone && stage) {
+			// Just the point in time: the worlds themselves carry no labels, only the title cards do.
+			hudZone.textContent = stage.kind === 'spawn' ? stage.era : `${MONTHS[t % 12]} ${Math.floor(t / 12)}`;
 		}
 	}
 
@@ -467,6 +473,9 @@ function start(world: HTMLElement) {
 			trackY = clamp(trackY, sy + vh * 0.3, sy + vh * 0.9); // never fall off screen on a fast flick
 		}
 		trackY = clamp(trackY, endY, startY);
+		// On short screens (small phones, landscape) the ends of the trail can sit outside the first
+		// or last screenful. Keep him in view there; he then stands just past the end of the trail.
+		trackY = clamp(trackY, sy + vh * 0.3, sy + vh * 0.93);
 		const home = { x: pathX(trackY), y: trackY };
 
 		const before = { x: pos.x, y: pos.y };
@@ -515,7 +524,14 @@ function start(world: HTMLElement) {
 					openQuest(stop.q.id);
 				}
 			} else if (detour.phase === 'returning') {
-				if (walkTo(home, speed * 1.3)) detour = null;
+				// The trail spot he is heading for moves with the page, so a fixed walking pace loses to
+				// any flick. Close most of the gap every frame, and skip the walk if he is a screen behind.
+				const gap = Math.hypot(home.x - pos.x, home.y - pos.y);
+				if (gap > vh || walkTo(home, Math.max(speed * 1.3, gap * 8))) {
+					detour = null;
+					// He may have crossed into another world on the way back: dress for where he is now.
+					wear(stageOutfit());
+				}
 			}
 		}
 		player.style.transform = `translate3d(${Math.round(pos.x)}px, ${Math.round(pos.y)}px, 0)`;
@@ -643,12 +659,14 @@ function start(world: HTMLElement) {
 	const linked = stops.find((s) => `#${s.q.id}` === location.hash);
 	if (linked) {
 		const maxScroll = Math.max(1, root.scrollHeight - window.innerHeight);
-		const progress = (linked.y - startY) / (endY - startY);
-		window.scrollTo(0, (1 - progress) * maxScroll);
+		// Put the stop a little below the middle of the screen, whatever the screen's height.
+		window.scrollTo(0, clamp(linked.y - window.innerHeight * 0.6, 0, maxScroll));
 		detour = { stop: linked, phase: 'there', until: 0, scroll0: window.scrollY, speed: px * 150 };
 		pos.x = linked.stand.x;
 		pos.y = linked.stand.y;
 		wear(outfitAt(linked.q), false);
+		// Focus the stop first, so closing the card returns keyboard focus to it instead of nowhere.
+		linked.el.focus({ preventScroll: true });
 		openQuest(linked.q.id);
 	}
 
@@ -682,4 +700,8 @@ function start(world: HTMLElement) {
 
 	root.classList.add('world-ready');
 	requestAnimationFrame(tick);
+
+	// Scenery keeps clear of the name and tagline, and those change size when the pixel font
+	// arrives. If the engine started first, place the scenery again once the fonts are in.
+	document.fonts?.ready.then(() => layout());
 }

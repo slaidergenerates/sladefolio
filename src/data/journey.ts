@@ -10,8 +10,15 @@
  * heights from them, and that is what the coloured overlap lanes are drawn from.
  */
 
-/** "Today", for gigs that are still running. Format: YYYY-MM. */
-export const NOW = '2026-12';
+/**
+ * "Today", for gigs that are still running. Format: YYYY-MM. It follows the
+ * visitor's calendar, so the date at the top of the world keeps up, and never
+ * reads earlier than the month this file was last brought up to date.
+ */
+const UPDATED = '2026-12';
+const today = new Date();
+const thisMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+export const NOW = thisMonth > UPDATED ? thisMonth : UPDATED;
 
 export interface Outfit {
 	id: string;
@@ -322,7 +329,7 @@ export const stages: Stage[] = [
 				end: '2020-09', // approximate: only the year is known
 				color: '#c3c5d4',
 				summary:
-					'Labour for a concrete company: breaking up concrete, hauling it out by wheelbarrow, smoothing new pours.',
+					'Labor for a concrete company: breaking up concrete, hauling it out by wheelbarrow, smoothing new pours.',
 				body: ['Donkey duty for a concrete company, working in backyards.', STORY],
 				pos: { x: 0.77, y: 0.36 },
 				landmark: 'concrete',
@@ -716,7 +723,7 @@ export const stages: Stage[] = [
 		outfit: 'confidential',
 		length: 1.6,
 		theme: { ground: '#63b7ea', speck: '#7cc6f2', speck2: '#56a8dc' },
-		path: [{ x: 0.5, y: 0.42 }],
+		path: [{ x: 0.5, y: 0.55 }],
 		quests: [
 			{
 				id: 'confidential',
@@ -735,7 +742,7 @@ export const stages: Stage[] = [
 				draft: true,
 			},
 		],
-		decor: [{ sprite: 'flag', x: 0.66, y: 0.45 }],
+		decor: [{ sprite: 'flag', x: 0.66, y: 0.58 }],
 		scatter: { cloud: 4 },
 	},
 ];

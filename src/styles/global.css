@@ -69,6 +69,14 @@ button {
 	outline-offset: calc(var(--px) * 1px);
 }
 
+/* A gold ring alone is hard to see on the lighter floors. A dark band on both sides of it keeps
+   keyboard focus visible on every floor. */
+.quest:focus-visible,
+.hud a:focus-visible,
+.hud button:focus-visible {
+	box-shadow: 0 0 0 calc(var(--px) * 3px) var(--edge);
+}
+
 .sr-only {
 	position: absolute;
 	width: 1px;

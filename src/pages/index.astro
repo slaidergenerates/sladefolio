@@ -62,7 +62,7 @@ const nameParts = site.name.split(' ');
 						/>
 					))}
 
-					{stage.quests.map((q) => (
+					{[...stage.quests].reverse().map((q) => (
 						<button
 							type="button"
 							class:list={['quest', 'at', `quest--${q.kind}`]}

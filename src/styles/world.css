@@ -1,5 +1,11 @@
 /* The scrolling world. Top of the page = the present, bottom = the past. */
 
+/* Keep room for the scrollbar while a card is open. Without this, on systems with a classic
+   scrollbar the page gets wider when a card locks scrolling, and the whole world is laid out again. */
+html {
+	scrollbar-gutter: stable;
+}
+
 .world {
 	/* The trail and the quests stay inside this band, centred on wide screens. */
 	--band: min(100%, 760px); /* keep in sync with BAND_MAX in world.ts */
@@ -365,6 +371,14 @@
 	.title span {
 		display: inline;
 	}
+}
+
+/* The name, tagline and links always sit above the scenery, whatever it was measured against. */
+.title,
+.tagline,
+.summit .links {
+	position: relative;
+	z-index: 4;
 }
 
 .tagline {
