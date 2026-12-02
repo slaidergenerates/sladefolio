@@ -1,0 +1,27 @@
+---
+import { site } from '../data/site';
+
+// Links without an address are hidden on the live site, and shown struck
+// through while developing so it's obvious which ones still need filling in.
+const links = site.links.filter((l) => l.href || import.meta.env.DEV);
+---
+
+{
+	links.length > 0 && (
+		<ul class="links" data-block>
+			{links.map((l) => (
+				<li>
+					{l.href ? (
+						<a href={l.href} rel="me noopener" target={l.id === 'email' ? undefined : '_blank'}>
+							{l.label}
+						</a>
+					) : (
+						<span class="is-missing" title="No address set yet in src/data/site.ts">
+							{l.label}
+						</span>
+					)}
+				</li>
+			))}
+		</ul>
+	)
+}

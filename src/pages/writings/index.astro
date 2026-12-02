@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import '../../styles/reading.css';
+
+const posts = (await getCollection('writings', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+	(a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const fmt = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+---
+
+<Base title="Writings" description="Writings and insights from Slade Mendoza.">
+	<main class="page">
+		<p class="eyebrow">Writings</p>
+		<h1>Writings &amp; insights</h1>
+
+		{
+			posts.length === 0 ? (
+				<p class="page__lede">Nothing published yet.</p>
+			) : (
+				<ul class="posts">
+					{posts.map((post) => (
+						<li>
+							<a href={`/writings/${post.id}/`}>
+								<time datetime={post.data.date.toISOString()}>{fmt.format(post.data.date)}</time>
+								<h2>
+									{post.data.title}
+									{post.data.draft && <span class="posts__draft">draft</span>}
+								</h2>
+								{post.data.summary && <p>{post.data.summary}</p>}
+							</a>
+						</li>
+					))}
+				</ul>
+			)
+		}
+	</main>
+</Base>

@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+import ContactLinks from '../components/ContactLinks.astro';
+import { allQuests } from '../data/journey';
+import { site } from '../data/site';
+import '../styles/reading.css';
+
+// Same data as the world, newest first.
+const real = [...allQuests].reverse();
+const main = real.filter((q) => q.kind === 'main');
+const school = real.filter((q) => q.kind === 'school');
+const side = real.filter((q) => q.kind === 'side');
+const drafts = allQuests.filter((q) => q.draft).length;
+---
+
+<Base title="Resume" description={`${site.name}'s resume, the plain version.`}>
+	<main class="page resume">
+		<div class="resume__head">
+			<div>
+				<p class="eyebrow no-print">The plain version</p>
+				<h1>{site.name}</h1>
+				<ContactLinks />
+			</div>
+			<button class="btn no-print" type="button" id="print">Save as PDF</button>
+		</div>
+
+		<section>
+			<h2>Experience</h2>
+			{
+				main.map((q) => (
+					<div class="resume__item">
+						<header>
+							<h3>{q.title}</h3>
+							<p>{q.when}</p>
+						</header>
+						<p>{q.summary}</p>
+						<a href={`/#${q.id}`}>See it in the world</a>
+					</div>
+				))
+			}
+		</section>
+
+		<section>
+			<h2>Education</h2>
+			{
+				school.map((q) => (
+					<div class="resume__item">
+						<header>
+							<h3>{q.title}</h3>
+							<p>{q.when}</p>
+						</header>
+						<p>{q.body.join(' · ')}</p>
+						<a href={`/#${q.id}`}>See it in the world</a>
+					</div>
+				))
+			}
+		</section>
+
+		{
+			side.length > 0 && (
+				<section>
+					<h2>Side quests</h2>
+					{side.map((q) => (
+						<div class="resume__item">
+							<header>
+								<h3>{q.title}</h3>
+								<p>{q.when}</p>
+							</header>
+							<p>{q.summary}</p>
+							<a href={`/#${q.id}`}>See it in the world</a>
+						</div>
+					))}
+				</section>
+			)
+		}
+
+		{
+			import.meta.env.DEV && drafts > 0 && (
+				<p class="resume__note">
+					Only visible while developing: {drafts} entries still have draft copy that needs the real story.
+				</p>
+			)
+		}
+	</main>
+
+	<script>
+		document.getElementById('print')?.addEventListener('click', () => window.print());
+	</script>
+</Base>

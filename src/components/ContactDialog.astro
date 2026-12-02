@@ -1,0 +1,93 @@
+---
+import ContactLinks from './ContactLinks.astro';
+import { site } from '../data/site';
+---
+
+<dialog class="contact" id="contact" aria-labelledby="contact-title">
+	<form method="dialog" class="dialog__close">
+		<button aria-label="Close">X</button>
+	</form>
+	<p class="eyebrow">Contact</p>
+	<h2 id="contact-title">Say hello</h2>
+	<ContactLinks />
+
+	<form class="contact__form" data-endpoint={site.contactEndpoint} novalidate>
+		<label>
+			Your name
+			<input name="name" autocomplete="name" required />
+		</label>
+		<label>
+			Your email
+			<input name="email" type="email" autocomplete="email" inputmode="email" required />
+		</label>
+		<label>
+			Message
+			<textarea name="message" required></textarea>
+		</label>
+		<!-- Hidden from people; bots fill it in and get ignored. -->
+		<input name="company" tabindex="-1" autocomplete="off" hidden />
+		<div>
+			<button class="btn" type="submit">Send</button>
+		</div>
+		<p class="contact__status" role="status"></p>
+	</form>
+</dialog>
+
+<script>
+	const dialog = document.getElementById('contact') as HTMLDialogElement;
+	const form = dialog.querySelector('.contact__form') as HTMLFormElement;
+	const status = dialog.querySelector('.contact__status') as HTMLElement;
+
+	document.querySelectorAll('[data-open-contact]').forEach((btn) =>
+		btn.addEventListener('click', () => {
+			if (!dialog.open) dialog.showModal();
+		}),
+	);
+
+	// Shared behaviour for every dialog on the site: lock the page behind it,
+	// and close when the dimmed area outside is clicked.
+	document.querySelectorAll('dialog').forEach((d) => {
+		const sync = () =>
+			document.documentElement.classList.toggle('is-modal', !!document.querySelector('dialog[open]'));
+		new MutationObserver(sync).observe(d, { attributes: true, attributeFilter: ['open'] });
+		d.addEventListener('click', (e) => {
+			if (e.target !== d) return;
+			const r = d.getBoundingClientRect();
+			const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+			if (!inside) d.close();
+		});
+	});
+
+	const say = (text: string, state = '') => {
+		status.textContent = text;
+		status.dataset.state = state;
+	};
+
+	form.addEventListener('submit', async (e) => {
+		e.preventDefault();
+		const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+		if (data.company) return; // a bot filled in the hidden field
+		if (!form.checkValidity()) {
+			say('Fill in your name, a valid email and a message.', 'error');
+			return;
+		}
+		const endpoint = form.dataset.endpoint;
+		if (!endpoint) {
+			say('The form is not connected yet. Use one of the links above for now.', 'error');
+			return;
+		}
+		say('Sending…');
+		try {
+			const res = await fetch(endpoint, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+				body: JSON.stringify({ name: data.name, email: data.email, message: data.message }),
+			});
+			if (!res.ok) throw new Error(String(res.status));
+			form.reset();
+			say('Sent. Thanks for reaching out.', 'ok');
+		} catch {
+			say('That did not send. Try again, or use one of the links above.', 'error');
+		}
+	});
+</script>

@@ -1,0 +1,39 @@
+---
+import { site } from '../data/site';
+
+interface Props {
+	world?: boolean;
+}
+const { world = false } = Astro.props;
+---
+
+<header class="hud">
+	{
+		world ? (
+			<a class="hud__home" href="#top" data-to-top>
+				{site.name}
+			</a>
+		) : (
+			<a class="hud__home" href="/">
+				← The world
+			</a>
+		)
+	}
+	<nav aria-label="Site">
+		<a href="/writings/">Writings</a>
+		<a href="/resume/">Resume</a>
+		<button type="button" data-open-contact>Contact</button>
+	</nav>
+</header>
+
+{
+	world && (
+		<div class="hud__status" aria-hidden="true">
+			<div class="hud__left">
+				<ul class="hud__gigs" id="hud-gigs" />
+				<span class="hud__chip" id="hud-zone" />
+			</div>
+			<span class="hud__chip hud__chip--quests" id="hud-quests" />
+		</div>
+	)
+}

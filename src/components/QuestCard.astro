@@ -1,0 +1,67 @@
+---
+import type { Quest } from '../data/journey';
+
+interface Props {
+	quest: Quest;
+}
+const { quest } = Astro.props;
+const loot = quest.loot ?? [];
+const photos = quest.photos ?? [];
+const kindLabel = { main: 'Main quest', side: 'Side quest', school: 'Checkpoint' }[quest.kind];
+---
+
+<dialog
+	class="card"
+	id={`card-${quest.id}`}
+	data-kind={quest.kind}
+	style={`--gig:${quest.color}`}
+	aria-labelledby={`card-${quest.id}-title`}
+>
+	<form method="dialog" class="dialog__close">
+		<button aria-label="Close">X</button>
+	</form>
+	<p class="eyebrow">{kindLabel}</p>
+	<h2 id={`card-${quest.id}-title`}>{quest.title}</h2>
+	<p class="card__when">{quest.when}</p>
+
+	{
+		photos.length > 0 && (
+			<div class="card__photos">
+				{photos.map((p) => (
+					<img src={p.src} alt={p.alt} loading="lazy" />
+				))}
+			</div>
+		)
+	}
+
+	{
+		quest.kind === 'school' ? (
+			<ul class="card__benchmarks">
+				{quest.body.map((line) => (
+					<li>{line}</li>
+				))}
+			</ul>
+		) : (
+			<div class="card__body">
+				{quest.body.map((p) => (
+					<p>{p}</p>
+				))}
+			</div>
+		)
+	}
+
+	{
+		loot.length > 0 && (
+			<>
+				<h3 class="card__loot-title">Loot</h3>
+				<ul class="card__loot">
+					{loot.map((item) => (
+						<li>{item}</li>
+					))}
+				</ul>
+			</>
+		)
+	}
+
+	{import.meta.env.DEV && quest.draft && <p class="card__note">Draft copy, only flagged while developing. Needs the real story.</p>}
+</dialog>

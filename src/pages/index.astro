@@ -1,0 +1,118 @@
+---
+import Base from '../layouts/Base.astro';
+import ContactLinks from '../components/ContactLinks.astro';
+import QuestCard from '../components/QuestCard.astro';
+import { stages, allQuests } from '../data/journey';
+import { site } from '../data/site';
+import '../styles/world.css';
+
+// The data runs past -> present; the page runs present (top) -> past (bottom).
+const topDown = [...stages].reverse();
+// A wall sits on the boundary above a stage when either room next to it is indoors.
+const wallAbove = (id: string) => {
+	const i = stages.findIndex((s) => s.id === id);
+	return stages[i].theme.wall ?? stages[i + 1]?.theme.wall;
+};
+const kindLabel = { main: 'Main quest', side: 'Side quest', school: 'Checkpoint' };
+const nameParts = site.name.split(' ');
+---
+
+<Base world>
+	<main id="world" class="world">
+		{
+			topDown.map((stage) => (
+				<section
+					class:list={['stage', stage.kind]}
+					id={stage.kind === 'summit' ? 'top' : undefined}
+					data-stage={stage.id}
+					data-walled={stage.kind !== 'summit' && wallAbove(stage.id) ? '' : undefined}
+					style={`--ground:${stage.theme.ground};--len:${stage.length};--wall:${wallAbove(stage.id) ?? 'transparent'}`}
+					aria-label={`${stage.name}, ${stage.era}`}
+				>
+					{stage.kind === 'summit' && (
+						<>
+							<h1 class="title" data-block>
+								{nameParts.map((part) => (
+									<>
+										<span>{part}</span>{' '}
+									</>
+								))}
+							</h1>
+							<p class="tagline" data-block>
+								{site.tagline}
+							</p>
+							<ContactLinks />
+						</>
+					)}
+
+					{stage.kind === 'spawn' && (
+						<p class="spawn__hint panel" data-block>
+							<span aria-hidden="true">▲</span>
+							Scroll up to start
+						</p>
+					)}
+
+					{stage.decor.map((d) => (
+						<i
+							class="decor sprite at"
+							data-sprite={d.sprite}
+							data-variant={d.variant}
+							style={`--x:${d.x};--y:${d.y}`}
+							aria-hidden="true"
+						/>
+					))}
+
+					{stage.quests.map((q) => (
+						<button
+							type="button"
+							class:list={['quest', 'at', `quest--${q.kind}`]}
+							data-quest={q.id}
+							style={`--x:${q.pos.x};--y:${q.pos.y};--gig:${q.color};--side:${q.kind === 'side' ? 0 : q.side === 'left' ? -1 : 1}`}
+							aria-haspopup="dialog"
+						>
+							<span class="quest__marker" aria-hidden="true">
+								{q.kind === 'school' ? '★' : '!'}
+							</span>
+							<span class="quest__art sprite" data-sprite={q.landmark} />
+							<span class="sr-only">
+								{kindLabel[q.kind]}: {q.title}, {q.when}
+							</span>
+						</button>
+					))}
+				</section>
+			))
+		}
+
+		<svg class="trail" aria-hidden="true">
+			<path class="trail__bed"></path>
+			<g class="trail__lanes"></g>
+			<path class="trail__dots"></path>
+		</svg>
+		<div class="props" aria-hidden="true"></div>
+		<div class="player" id="player" aria-hidden="true">
+			<div class="player__shadow"></div>
+			<div class="player__sprite"></div>
+		</div>
+	</main>
+
+	{allQuests.map((q) => <QuestCard quest={q} />)}
+
+	<!-- Runs before the first paint: start at the bottom (the past), or wherever the visitor left off. -->
+	<script is:inline>
+		(function () {
+			history.scrollRestoration = 'manual';
+			var at = 1;
+			try {
+				var saved = sessionStorage.getItem('sladefolio:scroll');
+				if (saved !== null && !isNaN(+saved)) at = +saved;
+			} catch (e) {}
+			var el = document.documentElement;
+			window.__startAt = at; // world.ts applies it again once styles and layout are settled
+			window.scrollTo(0, (el.scrollHeight - window.innerHeight) * at);
+			window.__startScroll = window.scrollY; // lets world.ts tell whether the visitor has scrolled since
+		})();
+	</script>
+	<script>
+		import '../scripts/world.ts';
+	</script>
+</Base>
