@@ -29,6 +29,11 @@ const kindLabel = { main: 'Main quest', side: 'Side quest', school: 'Graduation 
 		<p class="eyebrow">{kindLabel}</p>
 		<h2 id={`card-${quest.id}-title`}>{quest.title}</h2>
 		<p class="card__when">{quest.when}</p>
+		{quest.action && (
+			<button class="card__replay" type="button" data-replay-quest={quest.id}>
+				<span aria-hidden="true">▶</span> Replay animation
+			</button>
+		)}
 
 		{
 			photos.length > 0 && (

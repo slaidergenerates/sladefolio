@@ -213,6 +213,31 @@ button {
 	min-width: 0;
 }
 
+.hud__right {
+	display: grid;
+	justify-items: end;
+	gap: 4px;
+}
+
+.hud__motion {
+	min-height: 30px;
+	padding: 2px 8px;
+	border: 1px solid #637078;
+	background: #202b36;
+	color: #f8ecd6;
+	font: 500 0.81rem/1.25 var(--font-ui);
+	pointer-events: auto;
+	cursor: pointer;
+}
+
+.hud__motion[aria-pressed='true'] span {
+	color: #9dd9b4;
+}
+
+@media (pointer: coarse) {
+	.hud__motion { min-height: 44px; }
+}
+
 .hud__gigs {
 	display: grid;
 	grid-template-columns: repeat(2, max-content);
@@ -494,10 +519,17 @@ dialog[open] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	*,
-	*::before,
-	*::after {
+	:root:not([data-motion='on']) *,
+	:root:not([data-motion='on']) *::before,
+	:root:not([data-motion='on']) *::after {
 		animation: none !important;
 		transition: none !important;
 	}
+}
+
+:root[data-motion='off'] *,
+:root[data-motion='off'] *::before,
+:root[data-motion='off'] *::after {
+	animation: none !important;
+	transition: none !important;
 }

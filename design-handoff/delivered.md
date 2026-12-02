@@ -57,6 +57,8 @@ For a seated action or a character working at a counter, set `action.anchor` to 
 
 At the garage the approach and departure use the mechanic’s walking cadence. The performance begins and ends with the left-facing walk pose on the same sole mark. The creeper rolls as Slade lowers onto it, works below the bumper and gets up. Keep the bumper mask registered to the BMW when changing the garage or action art.
 
+On a phone, a tap brings the performance area into view. A direct quest link shows the performance before opening its card when motion is enabled. The player counts visible animation time so a stalled frame cannot skip the performance. Scrolling the station out of view cancels a visit. The **Motion** control above the quest counter follows the device setting until the visitor chooses a preference for this site. Every quest card has a **Replay animation** button that plays the action once, including for visitors who prefer reduced motion.
+
 Card header art is 160 × 64 per stop at `public/art/ui/card/<stop>.png`. The summit flag is a six-frame 36 × 50 strip at 5 fps in `src/data/ui-art.ts`. The map renders native art at 2 CSS pixels per art pixel below 900 px, and 3 at 900 px and up, with whole-number sizing for tight spaces.
 
 ## Make and verify a change

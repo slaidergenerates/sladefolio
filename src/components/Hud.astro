@@ -31,15 +31,37 @@ const path = Astro.url.pathname;
 
 {
 	world && (
-		<div class="hud__status" aria-hidden="true">
-			<div class="hud__left">
+		<div class="hud__status">
+			<div class="hud__left" aria-hidden="true">
 				<ul class="hud__gigs" id="hud-gigs" />
 				<div class="hud__period">
 					<span class="hud__chip" id="hud-zone" />
 					<span class="hud__chip hud__chip--school" id="hud-school" />
 				</div>
 			</div>
-			<span class="hud__chip hud__chip--quests" id="hud-quests" />
+			<div class="hud__right">
+				<button class="hud__motion" type="button" data-motion-toggle aria-label="Motion" aria-pressed="false" hidden>
+					Motion <span data-motion-state></span>
+				</button>
+				<span class="hud__chip hud__chip--quests" id="hud-quests" aria-hidden="true" />
+			</div>
 		</div>
 	)
 }
+
+<script>
+	import { prefersReducedMotion, setMotionEnabled } from '../scripts/motion';
+	const toggle = document.querySelector<HTMLButtonElement>('[data-motion-toggle]');
+	if (toggle) {
+		const state = toggle.querySelector<HTMLElement>('[data-motion-state]')!;
+		const render = () => {
+			const enabled = !prefersReducedMotion();
+			toggle.setAttribute('aria-pressed', String(enabled));
+			state.textContent = enabled ? 'on' : 'off';
+		};
+		render();
+		toggle.hidden = false;
+		toggle.addEventListener('click', () => setMotionEnabled(prefersReducedMotion()));
+		window.addEventListener('slade:motionchange', render);
+	}
+</script>

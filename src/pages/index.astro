@@ -120,10 +120,11 @@ const kindLabel = { main: 'Main quest', side: 'Side quest', school: 'Graduation 
 	</script>
 	<script>
 		import '../scripts/world.ts';
+		import { prefersReducedMotion } from '../scripts/motion';
 		document.querySelector('[data-start-walk]')?.addEventListener('click', () => {
 			const stockroom = document.querySelector('[data-stage="stockroom"]');
 			if (!stockroom) return;
-			const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+			const reduced = prefersReducedMotion();
 			stockroom.scrollIntoView({ block: 'center', behavior: reduced ? 'instant' : 'smooth' });
 		});
 	</script>

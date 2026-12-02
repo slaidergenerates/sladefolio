@@ -164,6 +164,27 @@
 	font-size: 0.95rem;
 }
 
+.card__replay {
+	display: inline-flex;
+	align-items: center;
+	gap: 9px;
+	min-height: 44px;
+	margin-top: 14px;
+	padding: 6px 13px;
+	border: 1px solid #879292;
+	background: #30404a;
+	color: #fff2db;
+	box-shadow: inset 0 1px #53646c, 0 2px #121c25;
+	font: 600 1rem/1.2 var(--font-ui);
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+.card__replay span { color: var(--gig); font-size: 0.8em; }
+.card__replay:hover, .card__replay:focus-visible { background: #41535b; }
+.card__replay:focus-visible { outline: 2px solid var(--gig); outline-offset: 3px; }
+.card__replay:active { background: #263640; }
+
 .card__body,
 .card__benchmarks {
 	margin-top: 15px;

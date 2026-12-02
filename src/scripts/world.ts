@@ -7,6 +7,7 @@
  */
 import { stages, outfits, NOW, type Quest } from '../data/journey';
 import { paintTrail, paintCampusTrail } from './trail-art';
+import { prefersReducedMotion } from './motion';
 import {
 	sprite,
 	edgeTile,
@@ -36,8 +37,7 @@ const months = (date: string) => {
 const milestone = (q: Quest) => q.kind === 'school' ? q.end ?? q.start : q.start;
 
 function start(world: HTMLElement) {
-	const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
-	let reduceMotion = motionPreference.matches;
+	let reduceMotion = prefersReducedMotion();
 	const player = document.getElementById('player') as HTMLElement;
 	const bodySprite = player.querySelector<HTMLElement>('.player__sprite')!;
 	const shadow = player.querySelector<HTMLElement>('.player__shadow')!;
@@ -522,7 +522,7 @@ function start(world: HTMLElement) {
 		stop: Stop;
 		phase: 'going' | 'waiting' | 'acting' | 'there' | 'returning';
 		leg: 'rejoin' | 'trail' | 'branch';
-		until: number;
+		actionSeconds: number;
 		scroll0: number;
 		speed: number;
 	}
@@ -567,8 +567,16 @@ function start(world: HTMLElement) {
 	function preload(src: string) {
 		if (!images.has(src)) {
 			const image = new Image();
-			image.src = src;
-			images.set(src, image.decode().then(() => true, () => false));
+			const ready = new Promise<boolean>(resolve => {
+				image.onload = () => resolve(true);
+				image.onerror = () => resolve(false);
+				image.src = src;
+				image.decode?.().then(() => resolve(true), () => {
+					if (image.complete) resolve(image.naturalWidth > 0);
+				});
+			});
+			images.set(src, ready);
+			ready.then(ok => { if (!ok) images.delete(src); });
 		}
 		return images.get(src)!;
 	}
@@ -671,7 +679,7 @@ function start(world: HTMLElement) {
 	let performing: Stop | undefined;
 
 	function endAction() {
-		player.classList.remove('is-action', 'is-action-held');
+		player.classList.remove('is-action', 'is-action-held', 'is-action-playing');
 		if (!performing) return;
 		const art = performing.el.querySelector<HTMLElement>('.quest__art')!;
 		art.style.removeProperty('transform');
@@ -716,9 +724,13 @@ function start(world: HTMLElement) {
 		Promise.all([sheet, scene]).then(([available, sceneReady]) => {
 			// A second click or a scroll may have cancelled the visit during loading.
 			if (detour !== visit || visit.phase !== 'waiting') return;
-			if (available) actionPose(visit.stop, sceneReady);
+			if (available) {
+				actionPose(visit.stop, sceneReady);
+				player.style.setProperty('--act-col', '0');
+				player.classList.add('is-action-playing');
+			}
 			visit.phase = 'acting';
-			visit.until = performance.now() + (available && action ? 1000 * action.frames / action.fps : 0);
+			visit.actionSeconds = 0;
 			wake();
 		});
 	}
@@ -799,7 +811,10 @@ function start(world: HTMLElement) {
 			if (Math.abs(targetY - trackY) < 0.4) trackY = targetY;
 		}
 		const beforeX = pos.x, beforeY = pos.y;
-		if (detour && detour.phase !== 'there' && detour.phase !== 'returning' && Math.abs(sy - detour.scroll0) > 80) leave();
+		if (detour && detour.phase !== 'there' && detour.phase !== 'returning' && Math.abs(sy - detour.scroll0) > 8) {
+			const { stand, scale } = detour.stop;
+			if (stand.y < sy || stand.y - FRAME_H * scale > sy + vh) leave();
+		}
 		const onBranch = detour && detour.leg !== 'trail';
 		if (detour) {
 			const gateY = detour.stop.stand.y;
@@ -814,9 +829,19 @@ function start(world: HTMLElement) {
 				} else if (detour.leg === 'trail') {
 					if (followTrail(gateY, step)) detour.leg = 'branch';
 				} else if (walkTo(detour.stop.stand, floorStep)) arrive(detour);
-			} else if (detour.phase === 'acting' && now >= detour.until) {
-				detour.phase = 'there';
-				openQuest(detour.stop.q.id);
+			} else if (detour.phase === 'acting') {
+				const action = performing?.q.action;
+				// Count displayed time. A stalled frame or backgrounded browser must
+				// not consume the entire performance and uncover only its card.
+				if (!document.hidden) detour.actionSeconds += dt;
+				const frame = action ? Math.floor(detour.actionSeconds * action.fps) : 0;
+				if (action && frame < action.frames) {
+					player.style.setProperty('--act-col', String(frame));
+				} else {
+					player.classList.remove('is-action-playing');
+					detour.phase = 'there';
+					openQuest(detour.stop.q.id);
+				}
 			} else if (detour.phase === 'returning') {
 				const trailGap = Math.abs(trackY - pos.y);
 				if (trailGap > vh || pos.y < sy || pos.y > sy + vh) {
@@ -906,6 +931,7 @@ function start(world: HTMLElement) {
 		const card = document.getElementById(`card-${id}`) as HTMLDialogElement | null;
 		if (!card || card.open) return;
 		if (performing?.q.action?.holdLast) player.classList.add('is-action-held');
+		card.returnValue = '';
 		card.showModal();
 		history.replaceState(null, '', `#${id}`);
 		if (!opened.has(id)) {
@@ -919,19 +945,33 @@ function start(world: HTMLElement) {
 		}
 	}
 
-	/** Tap a stop: the character walks over, does its bit, then the card opens. */
-	function visit(id: string) {
+	/** Keep the entire performance between the phone's top bar and bottom HUD. */
+	function frameStop(stop: Stop, force = false) {
+		const vh = window.innerHeight;
+		const feet = stop.stand.y - window.scrollY;
+		const head = feet - FRAME_H * stop.scale;
+		if (force || head < Math.min(72, vh * .15) || feet > vh * .82) {
+			window.scrollTo(0, clamp(stop.stand.y - vh * .65, 0, root.scrollHeight - vh));
+		}
+	}
+
+	/** A replay starts where the action happens, including a visitor-requested replay with motion off. */
+	function visit(id: string, replay = false) {
 		const stop = stops.find((s) => s.q.id === id);
 		if (!stop) return;
-		if (detour?.stop.q.id === id && detour.phase !== 'returning') return;
+		if (!replay && detour?.stop.q.id === id && detour.phase !== 'returning') return;
 		endAction();
+		frameStop(stop);
 		const rejoin = Math.abs(pos.x - pathX(pos.y));
 		const dist = rejoin + Math.abs(stop.stand.y - pos.y) + Math.abs(stop.stand.x - pathX(stop.stand.y));
 		detour = {
 			stop, phase: reduceMotion ? 'there' : 'going', leg: rejoin > px ? 'rejoin' : 'trail',
-			until: 0, scroll0: window.scrollY, speed: Math.max(px * 120, dist / 0.95),
+			actionSeconds: 0, scroll0: window.scrollY, speed: Math.max(px * 120, dist / 0.95),
 		};
-		if (reduceMotion) {
+		if (replay) {
+			Object.assign(pos, stop.stand);
+			arrive(detour);
+		} else if (reduceMotion) {
 			Object.assign(pos, stop.stand);
 			actionPose(stop);
 			openQuest(id);
@@ -945,7 +985,12 @@ function start(world: HTMLElement) {
 	});
 
 	document.querySelectorAll<HTMLDialogElement>('dialog.card').forEach((card) => {
+		card.querySelector('[data-replay-quest]')?.addEventListener('click', () => card.close('replay'));
 		card.addEventListener('close', () => {
+			if (card.returnValue === 'replay') {
+				visit(card.id.slice(5), true);
+				return;
+			}
 			if (location.hash === `#${card.id.replace('card-', '')}`) {
 				history.replaceState(null, '', location.pathname + location.search);
 			}
@@ -965,17 +1010,14 @@ function start(world: HTMLElement) {
 		window.scrollTo(0, Math.max(0, root.scrollHeight - window.innerHeight) * (boot.__startAt ?? 1));
 	}
 
-	// A link straight to a quest (slademendoza.com/#car-flipping) lands there with the card open.
+	// A shared quest link starts beside its landmark and shows the same performance as a tap.
 	const linked = stops.find((s) => `#${s.q.id}` === location.hash);
 	if (linked) {
-		const maxScroll = Math.max(1, root.scrollHeight - window.innerHeight);
-		window.scrollTo(0, clamp(linked.y - window.innerHeight * 0.55, 0, maxScroll));
-		detour = { stop: linked, phase: 'there', leg: 'branch', until: 0, scroll0: window.scrollY, speed: px * 150 };
-		pos.x = linked.stand.x;
+		frameStop(linked, true);
+		pos.x = pathX(linked.stand.y);
 		pos.y = linked.stand.y;
-		actionPose(linked);
 		linked.el.focus({ preventScroll: true });
-		openQuest(linked.q.id);
+		visit(linked.q.id);
 	}
 
 	let lastW = W;
@@ -995,8 +1037,8 @@ function start(world: HTMLElement) {
 
 	window.addEventListener('scroll', wake, { passive: true });
 	window.addEventListener('resize', wake);
-	motionPreference.addEventListener('change', () => {
-		reduceMotion = motionPreference.matches;
+	window.addEventListener('slade:motionchange', () => {
+		reduceMotion = prefersReducedMotion();
 		if (reduceMotion && detour && detour.phase !== 'there') {
 			if (detour.phase === 'returning') detour = null;
 			else {

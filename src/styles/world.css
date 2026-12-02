@@ -307,6 +307,11 @@ html {
 	}
 }
 
+.player.is-action.is-action-playing .player__sprite {
+	animation: none;
+	background-position-x: calc(var(--px) * var(--act-w) * var(--act-col, 0) * -1px);
+}
+
 .player.is-action.is-action-held .player__sprite {
 	animation: none;
 	background-position-x: calc(var(--px) * var(--act-w) * (1 - var(--act-frames)) * 1px);
