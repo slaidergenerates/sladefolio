@@ -1,10 +1,11 @@
 ---
-import { site } from '../data/site';
+import { site, contact } from '../data/site';
 
 interface Props {
 	world?: boolean;
 }
 const { world = false } = Astro.props;
+const showContact = import.meta.env.DEV || contact.hasLinks || contact.hasForm;
 ---
 
 <header class="hud">
@@ -22,7 +23,13 @@ const { world = false } = Astro.props;
 	<nav aria-label="Site">
 		<a href="/writings/">Writings</a>
 		<a href="/resume/">Resume</a>
-		<button type="button" data-open-contact>Contact</button>
+		{
+			showContact && (
+				<button type="button" data-open-contact>
+					Contact
+				</button>
+			)
+		}
 	</nav>
 </header>
 

@@ -1,5 +1,5 @@
 ---
-import type { Quest } from '../data/journey';
+import { PLACEHOLDER_LINES, type Quest } from '../data/journey';
 
 interface Props {
 	quest: Quest;
@@ -7,6 +7,8 @@ interface Props {
 const { quest } = Astro.props;
 const loot = quest.loot ?? [];
 const photos = quest.photos ?? [];
+// Sentences that only mark copy still to be written never reach the live site.
+const body = import.meta.env.DEV ? quest.body : quest.body.filter((line) => !PLACEHOLDER_LINES.includes(line));
 const kindLabel = { main: 'Main quest', side: 'Side quest', school: 'Checkpoint' }[quest.kind];
 ---
 
@@ -37,13 +39,13 @@ const kindLabel = { main: 'Main quest', side: 'Side quest', school: 'Checkpoint'
 	{
 		quest.kind === 'school' ? (
 			<ul class="card__benchmarks">
-				{quest.body.map((line) => (
+				{body.map((line) => (
 					<li>{line}</li>
 				))}
 			</ul>
 		) : (
 			<div class="card__body">
-				{quest.body.map((p) => (
+				{body.map((p) => (
 					<p>{p}</p>
 				))}
 			</div>

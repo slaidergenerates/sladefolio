@@ -230,6 +230,10 @@ export const outfits: Record<string, Outfit> = {
 };
 
 const STORY = 'The real story goes here.';
+const SUMMARY = 'A brief summary goes here.';
+
+/** Stand-in sentences that mark copy still to be written. Shown while developing, left off the live site. */
+export const PLACEHOLDER_LINES = [STORY, SUMMARY];
 
 export const stages: Stage[] = [
 	{
@@ -724,7 +728,7 @@ export const stages: Stage[] = [
 				end: NOW,
 				color: '#f4f1e8',
 				summary: 'Confidential engagement. Details withheld.',
-				body: ['Confidential engagement, September 2026 to present.', 'A brief summary goes here.'],
+				body: ['Confidential engagement, September 2026 to present.', SUMMARY],
 				pos: { x: 0.3, y: 0.16 },
 				side: 'right',
 				landmark: 'redacted',

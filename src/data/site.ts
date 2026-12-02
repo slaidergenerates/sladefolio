@@ -24,3 +24,13 @@ export const site = {
 };
 
 export type SiteLink = (typeof site.links)[number];
+
+/**
+ * What the Contact button has to offer. The live site hides whatever is not set
+ * up yet, so a visitor never reaches an empty dialog or a form that goes nowhere.
+ * While developing everything shows, so it is obvious what is still missing.
+ */
+export const contact = {
+	hasLinks: site.links.some((l) => l.href !== ''),
+	hasForm: site.contactEndpoint !== '',
+};

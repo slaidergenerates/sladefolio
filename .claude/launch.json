@@ -4,8 +4,23 @@
 		{
 			"name": "sladefolio",
 			"runtimeExecutable": "npm",
-			"runtimeArgs": ["run", "dev"],
+			"runtimeArgs": [
+				"run",
+				"dev"
+			],
 			"port": 4321
+		},
+		{
+			"name": "sladefolio-live-build",
+			"runtimeExecutable": "npm",
+			"runtimeArgs": [
+				"run",
+				"preview",
+				"--",
+				"--port",
+				"4322"
+			],
+			"port": 4322
 		}
 	]
 }

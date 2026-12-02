@@ -1,48 +1,64 @@
 ---
 import ContactLinks from './ContactLinks.astro';
-import { site } from '../data/site';
+import { site, contact } from '../data/site';
+
+// On the live site: no dialog until there is a link or a working form, and no
+// form until it is connected. While developing, everything shows.
+const showDialog = import.meta.env.DEV || contact.hasLinks || contact.hasForm;
+const showForm = import.meta.env.DEV || contact.hasForm;
 ---
 
-<dialog class="contact" id="contact" aria-labelledby="contact-title">
-	<form method="dialog" class="dialog__close">
-		<button aria-label="Close">X</button>
-	</form>
-	<p class="eyebrow">Contact</p>
-	<h2 id="contact-title">Say hello</h2>
-	<ContactLinks />
+{
+	showDialog && (
+		<dialog class="contact" id="contact" aria-labelledby="contact-title">
+			<form method="dialog" class="dialog__close">
+				<button aria-label="Close">X</button>
+			</form>
+			<p class="eyebrow">Contact</p>
+			<h2 id="contact-title">Say hello</h2>
+			<ContactLinks />
 
-	<form class="contact__form" data-endpoint={site.contactEndpoint} novalidate>
-		<label>
-			Your name
-			<input name="name" autocomplete="name" required />
-		</label>
-		<label>
-			Your email
-			<input name="email" type="email" autocomplete="email" inputmode="email" required />
-		</label>
-		<label>
-			Message
-			<textarea name="message" required></textarea>
-		</label>
-		<!-- Hidden from people; bots fill it in and get ignored. -->
-		<input name="company" tabindex="-1" autocomplete="off" hidden />
-		<div>
-			<button class="btn" type="submit">Send</button>
-		</div>
-		<p class="contact__status" role="status"></p>
-	</form>
-</dialog>
+			{showForm && (
+				<form class="contact__form" data-endpoint={site.contactEndpoint} novalidate>
+					<label>
+						Your name
+						<input name="name" autocomplete="name" required />
+					</label>
+					<label>
+						Your email
+						<input name="email" type="email" autocomplete="email" inputmode="email" required />
+					</label>
+					<label>
+						Message
+						<textarea name="message" required />
+					</label>
+					{/* Hidden from people; bots fill it in and get ignored. */}
+					<input name="company" tabindex="-1" autocomplete="off" hidden />
+					<div>
+						<button class="btn" type="submit">
+							Send
+						</button>
+					</div>
+					<p class="contact__status" role="status" />
+				</form>
+			)}
+		</dialog>
+	)
+}
 
 <script>
-	const dialog = document.getElementById('contact') as HTMLDialogElement;
-	const form = dialog.querySelector('.contact__form') as HTMLFormElement;
-	const status = dialog.querySelector('.contact__status') as HTMLElement;
+	// The contact dialog and its form are left out of the page until they have something to offer.
+	const dialog = document.getElementById('contact') as HTMLDialogElement | null;
+	const form = dialog?.querySelector<HTMLFormElement>('.contact__form') ?? null;
+	const status = dialog?.querySelector<HTMLElement>('.contact__status') ?? null;
 
-	document.querySelectorAll('[data-open-contact]').forEach((btn) =>
-		btn.addEventListener('click', () => {
-			if (!dialog.open) dialog.showModal();
-		}),
-	);
+	if (dialog) {
+		document.querySelectorAll('[data-open-contact]').forEach((btn) =>
+			btn.addEventListener('click', () => {
+				if (!dialog.open) dialog.showModal();
+			}),
+		);
+	}
 
 	// Shared behaviour for every dialog on the site: lock the page behind it,
 	// and close when the dimmed area outside is clicked.
@@ -59,11 +75,12 @@ import { site } from '../data/site';
 	});
 
 	const say = (text: string, state = '') => {
+		if (!status) return;
 		status.textContent = text;
 		status.dataset.state = state;
 	};
 
-	form.addEventListener('submit', async (e) => {
+	form?.addEventListener('submit', async (e) => {
 		e.preventDefault();
 		const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
 		if (data.company) return; // a bot filled in the hidden field
