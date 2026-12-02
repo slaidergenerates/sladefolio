@@ -16,6 +16,10 @@ interface Props {
 const { title, description = site.description, world = false } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : site.name;
 const canonical = new URL(Astro.url.pathname, site.url);
+const shareTagline = 'resumes are boring af so I made this';
+const shareDescription = world ? shareTagline : description;
+const shareImage = new URL('/og-image.png', site.url).href;
+const shareImageAlt = `Slade Mendoza in a pixel-art sunset scene above the words “${site.name}” and “${shareTagline}”.`;
 ---
 
 <!doctype html>
@@ -27,11 +31,23 @@ const canonical = new URL(Astro.url.pathname, site.url);
 		<title>{fullTitle}</title>
 		<meta name="description" content={description} />
 		<link rel="canonical" href={canonical} />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" type="image/png" href="/art/ui/favicon.png" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content={site.name} />
 		<meta property="og:title" content={fullTitle} />
-		<meta property="og:description" content={description} />
+		<meta property="og:description" content={shareDescription} />
 		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={shareImage} />
+		<meta property="og:image:type" content="image/png" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={shareImageAlt} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={fullTitle} />
+		<meta name="twitter:description" content={shareDescription} />
+		<meta name="twitter:image" content={shareImage} />
+		<meta name="twitter:image:alt" content={shareImageAlt} />
 	</head>
 	<body>
 		<Hud world={world} />

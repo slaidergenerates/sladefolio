@@ -1,7 +1,6 @@
 /* The scrolling world. Top of the page = the present, bottom = the past. */
 
-/* Keep room for the scrollbar while a card is open. Without this, on systems with a classic
-   scrollbar the page gets wider when a card locks scrolling, and the whole world is laid out again. */
+/* Keep the map's width stable when a dialog locks the page scrollbar. */
 html {
 	scrollbar-gutter: stable;
 }
@@ -47,20 +46,22 @@ html {
 	pointer-events: none;
 }
 
-/* Indoor rooms: a wall along the top instead, with a doorway where the trail passes through. */
-.stage[data-walled]::before {
+/* At indoor thresholds the arch is drawn over the join at the actual path crossing. */
+.stage[data-painted-wall]::before {
 	height: calc(var(--px) * 16px);
-	background:
-		linear-gradient(
-			to right,
-			transparent calc(var(--door, 50%) - var(--px) * 20px),
-			var(--ground) 0,
-			var(--ground) calc(var(--door, 50%) + var(--px) * 20px),
-			transparent 0
-		),
-		linear-gradient(to bottom, transparent 72%, rgba(13, 12, 22, 0.45) 0);
-	background-color: var(--wall);
+	background: var(--wall-tile) repeat-x 0 0 / calc(var(--px) * 32px) 100%;
 }
+.stage[data-painted-wall]::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: calc(var(--door, 50%) - var(--px) * 20px);
+	width: calc(var(--px) * 40px);
+	height: calc(var(--px) * 16px);
+	background: var(--ground) var(--door-tile) center / 100% 100% no-repeat;
+	pointer-events: none;
+}
+.spawn[data-painted-wall]::before, .spawn[data-painted-wall]::after { display: none; }
 
 /* ---------- pixel sprites ---------- */
 
@@ -280,25 +281,14 @@ html {
 	image-rendering: pixelated;
 }
 
-.player.is-idle .player__sprite {
-	animation: breathe 1.1s steps(2) infinite;
+.player.is-idle:not(.is-action) .player__sprite {
+	background-image: var(--idle-sheet);
+	background-size: 300% 100%;
+	background-position: calc(var(--px) * var(--fw) * var(--idle-col, 0) * -1px) 0;
 }
-
-@keyframes breathe {
-	50% {
-		transform: translateY(calc(var(--px) * 1px));
-	}
-}
-
-/* Arriving at a stop: a small hop. Real art replaces this with a per-stop action. */
-.player.is-acting .player__sprite {
-	animation: act 0.45s steps(4);
-}
-
-@keyframes act {
-	50% {
-		transform: translateY(calc(var(--px) * -5px));
-	}
+.player__shadow {
+	border-radius: 50%;
+	height: calc(var(--px) * 5px);
 }
 
 /* A drawn action for a stop: a strip of frames that replaces the walk sheet while the character is there. */
@@ -317,27 +307,35 @@ html {
 	}
 }
 
-/* A quick flash when the outfit changes for a new era. */
-.player.is-changing .player__sprite {
-	animation: change 0.36s steps(6);
+.player.is-action.is-action-held .player__sprite {
+	animation: none;
+	background-position-x: calc(var(--px) * var(--act-w) * (1 - var(--act-frames)) * 1px);
 }
 
-@keyframes change {
-	0%,
-	40%,
-	80% {
-		filter: brightness(4) saturate(0);
-	}
-	20%,
-	60% {
-		filter: none;
-	}
-	50% {
-		transform: translateY(calc(var(--px) * -3px));
-	}
+/* Brief flecks around the soles leave the new clothing readable during a swap. */
+.player.is-changing::after {
+	content: '';
+	position: absolute;
+	width: calc(var(--px) * 2px);
+	height: calc(var(--px) * 2px);
+	left: 0;
+	bottom: calc(var(--px) * 3px);
+	box-shadow: calc(var(--px)*-10px) 0 #d4bd94, calc(var(--px)*12px) calc(var(--px)*-1px) #f3dbab,
+		calc(var(--px)*9px) calc(var(--px)*-4px) #f2cb85;
+	animation: change-dust .34s steps(3) both;
+}
+@keyframes change-dust {
+	to { transform: translateY(calc(var(--px)*-4px)) scaleX(1.45); opacity: 0; }
 }
 
 /* ---------- the top: the present ---------- */
+
+.summit .title,
+.summit .tagline,
+.summit .links {
+	position: relative;
+	z-index: 4;
+}
 
 .summit {
 	display: grid;
@@ -373,14 +371,6 @@ html {
 	}
 }
 
-/* The name, tagline and links always sit above the scenery, whatever it was measured against. */
-.title,
-.tagline,
-.summit .links {
-	position: relative;
-	z-index: 4;
-}
-
 .tagline {
 	margin-top: clamp(1rem, 3svh, 1.75rem);
 	padding: 0.35rem 0.8rem;
@@ -402,22 +392,28 @@ html {
 .spawn__hint {
 	position: absolute;
 	left: 50%;
-	bottom: 13%;
+	bottom: max(8.5%, 54px);
 	z-index: 4;
+	display: inline-flex;
+	align-items: center;
+	gap: 9px;
 	width: max-content;
 	max-width: 90%;
+	min-height: 44px;
 	transform: translateX(-50%);
-	padding: 0.7rem 1rem 0.8rem;
-	text-align: center;
-	font-family: var(--font-display);
-	font-size: clamp(0.7rem, 3.4vw, 0.95rem);
-	line-height: 1.7;
+	padding: 5px 15px 5px 8px;
+	border: 2px solid #a78761;
+	background: #253039;
+	color: #fff1d6;
+	box-shadow: 0 0 0 2px #302a30, 0 4px 0 2px #493c38;
+	font-family: var(--font-ui);
+	font-weight: 650;
+	font-size: clamp(1rem, 3.7vw, 1.2rem);
+	cursor: pointer;
 }
-
-.spawn__hint span {
-	display: block;
-	color: var(--gold);
-	animation: bob 0.7s steps(2) infinite;
+.spawn__hint:hover, .spawn__hint:focus-visible {
+	background: #36434b;
+	border-color: #eed19a;
 }
 
 /* ---------- quest title cards ---------- */

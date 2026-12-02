@@ -9,7 +9,7 @@ const loot = quest.loot ?? [];
 const photos = quest.photos ?? [];
 // Sentences that only mark copy still to be written never reach the live site.
 const body = import.meta.env.DEV ? quest.body : quest.body.filter((line) => !PLACEHOLDER_LINES.includes(line));
-const kindLabel = { main: 'Main quest', side: 'Side quest', school: 'Checkpoint' }[quest.kind];
+const kindLabel = { main: 'Main quest', side: 'Side quest', school: 'Graduation checkpoint' }[quest.kind];
 ---
 
 <dialog
@@ -20,50 +20,55 @@ const kindLabel = { main: 'Main quest', side: 'Side quest', school: 'Checkpoint'
 	aria-labelledby={`card-${quest.id}-title`}
 >
 	<form method="dialog" class="dialog__close">
-		<button aria-label="Close">X</button>
+		<button aria-label="Close"><span aria-hidden="true">×</span></button>
 	</form>
-	<p class="eyebrow">{kindLabel}</p>
-	<h2 id={`card-${quest.id}-title`}>{quest.title}</h2>
-	<p class="card__when">{quest.when}</p>
+	<div class="card__scene">
+		<img src={`/art/ui/card/${quest.id}.png`} alt="" width="160" height="64" loading="lazy" />
+	</div>
+	<div class="card__content">
+		<p class="eyebrow">{kindLabel}</p>
+		<h2 id={`card-${quest.id}-title`}>{quest.title}</h2>
+		<p class="card__when">{quest.when}</p>
 
-	{
-		photos.length > 0 && (
-			<div class="card__photos">
-				{photos.map((p) => (
-					<img src={p.src} alt={p.alt} loading="lazy" />
-				))}
-			</div>
-		)
-	}
+		{
+			photos.length > 0 && (
+				<div class="card__photos">
+					{photos.map((p) => (
+						<img src={p.src} alt={p.alt} loading="lazy" />
+					))}
+				</div>
+			)
+		}
 
-	{
-		quest.kind === 'school' ? (
-			<ul class="card__benchmarks">
-				{body.map((line) => (
-					<li>{line}</li>
-				))}
-			</ul>
-		) : (
-			<div class="card__body">
-				{body.map((p) => (
-					<p>{p}</p>
-				))}
-			</div>
-		)
-	}
-
-	{
-		loot.length > 0 && (
-			<>
-				<h3 class="card__loot-title">Loot</h3>
-				<ul class="card__loot">
-					{loot.map((item) => (
-						<li>{item}</li>
+		{
+			quest.kind === 'school' ? (
+				<ul class="card__benchmarks">
+					{body.map((line) => (
+						<li>{line}</li>
 					))}
 				</ul>
-			</>
-		)
-	}
+			) : (
+				<div class="card__body">
+					{body.map((p) => (
+						<p>{p}</p>
+					))}
+				</div>
+			)
+		}
 
-	{import.meta.env.DEV && quest.draft && <p class="card__note">Draft copy, only flagged while developing. Needs the real story.</p>}
+		{
+			loot.length > 0 && (
+				<>
+					<h3 class="card__loot-title">Loot</h3>
+					<ul class="card__loot">
+						{loot.map((item) => (
+							<li>{item}</li>
+						))}
+					</ul>
+				</>
+			)
+		}
+
+		{import.meta.env.DEV && quest.draft && <p class="card__note">Draft copy, only flagged while developing. Needs the real story.</p>}
+	</div>
 </dialog>

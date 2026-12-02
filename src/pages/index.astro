@@ -1,20 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
+import Bedroom from '../components/Bedroom.astro';
+import SummitSky from '../components/SummitSky.astro';
 import ContactLinks from '../components/ContactLinks.astro';
 import QuestCard from '../components/QuestCard.astro';
-import { stages, allQuests } from '../data/journey';
+import { stages, allQuests, dateLabel } from '../data/journey';
 import { site } from '../data/site';
 import '../styles/world.css';
+import '../styles/world-ui.css';
 
 // The data runs past -> present; the page runs present (top) -> past (bottom).
 const topDown = [...stages].reverse();
 // A wall sits on the boundary above a stage when either room next to it is indoors.
 const wallAbove = (id: string) => {
 	const i = stages.findIndex((s) => s.id === id);
-	return stages[i].theme.wall ?? stages[i + 1]?.theme.wall;
+	return stages[i].theme.wallTile ?? stages[i + 1]?.theme.wallTile;
 };
-const kindLabel = { main: 'Main quest', side: 'Side quest', school: 'Checkpoint' };
-const nameParts = site.name.split(' ');
+const kindLabel = { main: 'Main quest', side: 'Side quest', school: 'Graduation checkpoint' };
 ---
 
 <Base world>
@@ -23,20 +25,20 @@ const nameParts = site.name.split(' ');
 			topDown.map((stage) => (
 				<section
 					class:list={['stage', stage.kind]}
-					id={stage.kind === 'summit' ? 'top' : undefined}
+					id={stage.kind === 'summit' ? 'top' : stage.kind === 'spawn' ? 'start' : undefined}
 					data-stage={stage.id}
 					data-walled={stage.kind !== 'summit' && wallAbove(stage.id) ? '' : undefined}
-					style={`--ground:${stage.theme.ground};--len:${stage.length};--wall:${wallAbove(stage.id) ?? 'transparent'}`}
+					style={`--ground:${stage.theme.ground};--len:${stage.length};--tile:url('${stage.theme.tile}');--tile-size:${stage.theme.tileSize}`}
 					aria-label={`${stage.name}, ${stage.era}`}
 				>
 					{stage.kind === 'summit' && (
 						<>
+							<SummitSky />
 							<h1 class="title" data-block>
-								{nameParts.map((part) => (
-									<>
-										<span>{part}</span>{' '}
-									</>
-								))}
+								<picture>
+									<source media="(min-width: 720px)" srcset="/art/ui/title-wide.png" width="180" height="20" />
+									<img src="/art/ui/title.png" alt={site.name} width="104" height="43" />
+								</picture>
 							</h1>
 							<p class="tagline" data-block>
 								{site.tagline}
@@ -46,10 +48,13 @@ const nameParts = site.name.split(' ');
 					)}
 
 					{stage.kind === 'spawn' && (
-						<p class="spawn__hint panel" data-block>
-							<span aria-hidden="true">▲</span>
-							Scroll up to start
-						</p>
+						<>
+							<Bedroom />
+							<button type="button" class="spawn__hint panel" data-block data-start-walk>
+								<i class="scroll-cue" aria-hidden="true"></i>
+								Scroll up to start
+							</button>
+						</>
 					)}
 
 					{stage.decor.map((d) => (
@@ -62,7 +67,7 @@ const nameParts = site.name.split(' ');
 						/>
 					))}
 
-					{[...stage.quests].reverse().map((q) => (
+					{[...stage.quests].sort((a, b) => b.pos.y - a.pos.y).map((q) => (
 						<button
 							type="button"
 							class:list={['quest', 'at', `quest--${q.kind}`]}
@@ -75,7 +80,7 @@ const nameParts = site.name.split(' ');
 							</span>
 							<span class="quest__art sprite" data-sprite={q.landmark} />
 							<span class="sr-only">
-								{kindLabel[q.kind]}: {q.title}, {q.when}
+								{kindLabel[q.kind]}: {q.title}, {q.kind === 'school' ? dateLabel(q.end ?? q.start) : q.when}
 							</span>
 						</button>
 					))}
@@ -84,9 +89,8 @@ const nameParts = site.name.split(' ');
 		}
 
 		<svg class="trail" aria-hidden="true">
-			<path class="trail__bed"></path>
+			<g class="trail__surfaces"></g>
 			<g class="trail__lanes"></g>
-			<path class="trail__dots"></path>
 		</svg>
 		<div class="props" aria-hidden="true"></div>
 		<div class="player" id="player" aria-hidden="true">
@@ -106,6 +110,8 @@ const nameParts = site.name.split(' ');
 				var saved = sessionStorage.getItem('sladefolio:scroll');
 				if (saved !== null && !isNaN(+saved)) at = +saved;
 			} catch (e) {}
+			if (location.hash === '#start') at = 1;
+			if (location.hash === '#top') at = 0;
 			var el = document.documentElement;
 			window.__startAt = at; // world.ts applies it again once styles and layout are settled
 			window.scrollTo(0, (el.scrollHeight - window.innerHeight) * at);
@@ -114,5 +120,11 @@ const nameParts = site.name.split(' ');
 	</script>
 	<script>
 		import '../scripts/world.ts';
+		document.querySelector('[data-start-walk]')?.addEventListener('click', () => {
+			const stockroom = document.querySelector('[data-stage="stockroom"]');
+			if (!stockroom) return;
+			const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+			stockroom.scrollIntoView({ block: 'center', behavior: reduced ? 'instant' : 'smooth' });
+		});
 	</script>
 </Base>

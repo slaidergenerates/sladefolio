@@ -1,0 +1,73 @@
+<div class="summit-sky" aria-hidden="true">
+	<img class="cloud cloud--west" src="/art/worlds/summit/sky/cumulus.png" width="83" height="33" alt="" />
+	<img class="cloud cloud--east" src="/art/worlds/summit/sky/cloudbank.png" width="77" height="22" alt="" />
+	<img class="cloud cloud--distance" src="/art/worlds/summit/sky/cloudbank.png" width="77" height="22" alt="" />
+	<div class="horizon"></div>
+</div>
+
+<style>
+	.summit-sky {
+		position: absolute;
+		inset: 0 0 auto;
+		height: min(32%, max(96px, calc(100svh - 225px)), calc(var(--summit-feet, 72svh) - var(--px) * 68px));
+		overflow: hidden;
+		pointer-events: none;
+		image-rendering: pixelated;
+		background-color: #98bbc9;
+	}
+
+	.cloud {
+		position: absolute;
+		display: block;
+		height: auto;
+		image-rendering: pixelated;
+		animation: bank-drift 16s steps(8, end) infinite alternate;
+	}
+
+	.cloud--west {
+		top: 14%;
+		left: max(-42px, calc(50% - 540px));
+		width: calc(83px * var(--px));
+	}
+
+	.cloud--east {
+		top: 49%;
+		right: max(-52px, calc(50% - 540px));
+		width: calc(77px * var(--px));
+		animation-delay: -9s;
+	}
+
+	.cloud--distance {
+		width: 77px;
+		bottom: 19%;
+		left: max(-12px, calc(50% - 305px));
+		opacity: 0.8;
+		animation-duration: 26s;
+	}
+
+	.horizon {
+		position: absolute;
+		inset: auto 0 0;
+		height: calc(30px * var(--px));
+		background: url('/art/worlds/summit/sky/foothills.png') repeat-x center bottom / calc(384px * var(--px)) 100%;
+	}
+
+	@keyframes bank-drift {
+		to { transform: translateX(calc(var(--px) * 8px)); }
+	}
+
+	@media (min-width: 720px) and (max-height: 440px) {
+		:global(.summit) { padding-top: 48px; }
+		:global(.summit .title img) { width: 360px; }
+		:global(.summit .tagline) { margin-top: 5px; padding: 2px 8px; font-size: 0.85rem; }
+		:global(.summit .links) { margin-top: 4px; }
+		.cloud--west { top: 20%; }
+		.cloud--east { top: 34%; }
+		.cloud--distance { display: none; }
+		.horizon { height: 30px; background-size: 384px 30px; }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.cloud { animation: none; }
+	}
+</style>

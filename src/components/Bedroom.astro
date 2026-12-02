@@ -1,0 +1,123 @@
+---
+/** The opening is furniture on the world grid. All positions are furniture footpoints. */
+const props = [
+	{ name: 'window', slot: 'window', w: 72, h: 56 },
+	{ name: 'sneaker-shelf', slot: 'shelf', w: 66, h: 57 },
+	{ name: 'reading-lamp', slot: 'lamp', w: 49, h: 52 },
+	{ name: 'resale-desk', slot: 'desk', w: 69, h: 70, frames: 4 },
+	{ name: 'desk-chair', slot: 'chair', w: 28, h: 39 },
+	{ name: 'nightstand', slot: 'nightstand', w: 25, h: 41 },
+	{ name: 'bed', slot: 'bed', w: 49, h: 73 },
+	{ name: 'vinyl-console', slot: 'console', w: 44, h: 47, frames: 4 },
+	{ name: 'shoebox-tower', slot: 'stacks', w: 55, h: 61 },
+	{ name: 'pokemon-table', slot: 'cards', w: 59, h: 52, frames: 4 },
+	{ name: 'packing-crate', slot: 'crate', w: 47, h: 43 },
+	{ name: 'jordan-stock', slot: 'extra-stock', w: 43, h: 40 },
+	{ name: 'loose-cards', slot: 'packs', w: 31, h: 19 },
+];
+const base = '/art/worlds/spawn/large/';
+---
+<div class="bedroom" aria-hidden="true">
+	<div class="bedroom__wall"></div>
+	<div class="bedroom__floor">
+		<img class="bedroom__rug" src={base + 'runner.png'} width="79" height="157" alt="" />
+		{props.map(({ name, slot, w, h, frames = 1 }) => (
+			<div
+				class:list={['furniture', 'furniture--' + slot, { 'furniture--animated': frames > 1 }]}
+				style={`--w:${w};--h:${h};--frames:${frames};background-image:url('${base}${name}.png')`}
+			/>
+		))}
+	</div>
+</div>
+
+<style>
+	.bedroom {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		pointer-events: none;
+		--wall-base: max(21%, calc(var(--px) * 62px));
+	}
+	.bedroom__wall {
+		position: absolute;
+		inset: 0 0 auto;
+		height: var(--wall-base);
+		background: url('/art/worlds/spawn/large/paneling.png') repeat-x bottom / calc(var(--px) * 64px) 100%;
+		mask-image: linear-gradient(90deg, #000 calc(50% - var(--px)*18px), transparent 0 calc(50% + var(--px)*18px), #000 0);
+	}
+	.bedroom__wall::before, .bedroom__wall::after {
+		content: '';
+		position: absolute;
+		height: 100%;
+		top: 0;
+		width: calc(5px * var(--px));
+		background: #986e55;
+		box-shadow: inset calc(var(--px) * 1px) 0 #5b4640, inset calc(var(--px) * -2px) 0 #ba9071;
+	}
+	.bedroom__wall::before { right: calc(50% + var(--px)*18px); }
+	.bedroom__wall::after { left: calc(50% + var(--px)*18px); }
+	.bedroom__floor {
+		position: relative;
+		height: 100%;
+		max-width: calc(var(--px)*540px);
+		margin: 0 auto;
+	}
+	.bedroom__rug {
+		position: absolute;
+		left: 50%;
+		bottom: 16%;
+		width: calc(var(--px)*79px);
+		height: min(58%, calc(var(--px)*157px));
+		transform: translateX(-50%);
+	}
+	.furniture {
+		position: absolute;
+		left: clamp(calc(var(--px) * var(--w) * .5px), var(--x), calc(100% - var(--px) * var(--w) * .5px));
+		bottom: var(--y);
+		width: calc(var(--px) * var(--w) * 1px);
+		height: calc(var(--px) * var(--h) * 1px);
+		transform: translateX(-50%);
+		background-repeat: no-repeat;
+		background-size: calc(var(--frames) * 100%) 100%;
+	}
+	.furniture--animated { animation: small-action 2.4s steps(4) infinite; }
+	@keyframes small-action { to { background-position-x: calc(var(--w)*var(--px)*var(--frames)*-1px); } }
+	.furniture--window { --x: 25%; --y: calc(100% - var(--wall-base) + var(--px) * 3px); }
+	.furniture--shelf { --x: 75%; --y: calc(100% - var(--wall-base) + var(--px) * 3px); }
+	.furniture--lamp { --x: 8%; --y: 59%; }
+	.furniture--desk { --x: 30%; }
+	.furniture--desk, .furniture--bed { top: calc(var(--wall-base) - var(--px) * 4px); bottom: auto; }
+	.furniture--chair { --x: 32%; top: calc(var(--wall-base) + var(--px) * 52px); bottom: auto; }
+	.furniture--nightstand { --x: 87%; top: calc(var(--wall-base) + var(--px) * 11px); bottom: auto; }
+	.furniture--packs { --x: 24%; --y: 12%; }
+	.furniture--bed { --x: 78%; --y: 40%; }
+	.furniture--console { --x: 10%; --y: 31%; animation-delay: -.6s; }
+	.furniture--stacks { --x: 66%; --y: 15%; }
+	.furniture--cards { --x: 32%; --y: 17%; animation-delay: -1.2s; }
+	.furniture--crate { --x: 91%; --y: 16%; }
+	.furniture--extra-stock { --x: 17%; --y: 20%; }
+	@media (max-width: 719px) {
+		.bedroom { --wall-base: max(21%, calc(var(--px) * 68px)); }
+		.furniture--window { --x: 20%; }
+		.furniture--shelf { --x: 80%; }
+		.furniture--desk { --x: 18%; --y: 54%; }
+		.furniture--bed { --x: 84%; --y: 53%; }
+		.furniture--cards { --x: 17%; --y: 16%; }
+		.furniture--stacks { --x: 82%; --y: 22%; }
+		.furniture--crate { --x: 87%; --y: 3%; }
+		.furniture--extra-stock { --x: 12%; --y: 35%; }
+		.furniture--chair { --x: 18%; }
+		.furniture--packs { --x: 18%; --y: 11%; }
+		.furniture--lamp, .furniture--console, .furniture--nightstand { display: none; }
+	}
+	@media (max-width: 350px) {
+		.furniture--desk { --x: 19%; }
+		.furniture--window { --x: 20%; }
+		.furniture--extra-stock { --x: 14%; }
+	}
+	@media (min-width: 900px) and (max-width: 1050px) {
+		.furniture--desk { --x: 29%; }
+		.furniture--lamp { --x: 7%; }
+		.furniture--extra-stock { --x: 13%; }
+	}
+</style>

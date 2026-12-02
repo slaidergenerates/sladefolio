@@ -11,10 +11,10 @@ npm install
 ```
 
 ```bash
-npm run dev
+npm run dev -- --background
 ```
 
-Then open http://localhost:4321.
+Open [the local site](http://localhost:4321/#start) to begin in the bedroom.
 
 ## Where things are
 
@@ -24,11 +24,11 @@ Then open http://localhost:4321.
 | `src/data/journey.ts` | Every world and stop: dates, colours, positions, outfits. The world and the resume are both built from it. |
 | `src/data/site.ts` | Name, tagline, contact links. |
 | `src/scripts/world.ts` | The engine: path, colour-coded lanes, character, tapping a stop. |
-| `src/scripts/pixelart.ts` | Stand-in art drawn by code, and the list of real art that replaces it. |
+| `src/scripts/pixelart.ts` | Native sprite registry, frame geometry and pixel-grid helpers. |
 | `src/content/writings/` | Writings, as Markdown files. |
 | `public/art/` | Finished art. |
 | `tools/snap-to-grid.py` | Turns an upscaled pixel-art image into true pixels. |
 
 ## Status
 
-The world works end to end with stand-in art. Real illustration, the character's walk sheets and the title card copy are still to come.
+The illustrated world, wardrobe, walk cycles and stop performances are implemented. For current art locations and editing conventions, read [the implementation handoff](design-handoff/delivered.md). Title-card text and contact details are maintained separately in the journey and site data.

@@ -1,0 +1,23 @@
+/** Native 64-pixel-high stop performances, drawn by tools/art/actions.py. */
+export const actionArt: Record<string, { sheet: string; frames: number; fps: number; frameW: number; anchor?: { x: number; y: number }; scene?: string; approachScale?: number; holdLast?: boolean }> = {
+	'retail-arbitrage': { sheet: '/art/actions/retail-arbitrage.png', frames: 10, fps: 7, frameW: 68, anchor: { x: -4, y: 102 } },
+	'car-flipping': { sheet: '/art/actions/car-flipping.png', frames: 12, fps: 7, frameW: 106, anchor: { x: 75, y: 91 }, holdLast: true },
+	'high-school': { sheet: '/art/actions/high-school.png', frames: 10, fps: 7, frameW: 68, anchor: { x: 104, y: 76 } },
+	'notary': { sheet: '/art/actions/notary.png', frames: 10, fps: 7, frameW: 64, anchor: { x: 27, y: 91 } },
+	'mt-sac': { sheet: '/art/actions/mt-sac.png', frames: 10, fps: 7, frameW: 48, anchor: { x: 102, y: 78 } },
+	'paratus-capital': { sheet: '/art/actions/paratus-capital.png', frames: 10, fps: 7, frameW: 98, anchor: { x: 67, y: 94 } },
+	'ucla': { sheet: '/art/actions/ucla.png', frames: 10, fps: 7, frameW: 68, anchor: { x: 103, y: 95 } },
+	'private-client-writer': { sheet: '/art/actions/private-client-writer.png', frames: 10, fps: 7, frameW: 88, anchor: { x: 47, y: 93 } },
+	'sam-fulfillment': { sheet: '/art/actions/sam-fulfillment.png', frames: 10, fps: 7, frameW: 72, anchor: { x: 44, y: 93 } },
+	'apex-academy': { sheet: '/art/actions/apex-academy.png', frames: 10, fps: 7, frameW: 80, anchor: { x: -4, y: 75 } },
+	'confidential': { sheet: '/art/actions/confidential.png', frames: 10, fps: 7, frameW: 48, anchor: { x: -1, y: 99 } },
+	'donkey-duty': { sheet: '/art/actions/donkey-duty.png', frames: 10, fps: 7, frameW: 64, anchor: { x: 30, y: 47 }, scene: '/art/side/active/donkey-duty.png', approachScale: 0.609375 },
+	'crypto-nft': { sheet: '/art/actions/crypto-nft.png', frames: 10, fps: 7, frameW: 60, anchor: { x: 35, y: 61 }, scene: '/art/side/active/crypto-nft.png', approachScale: 0.671875 },
+	'christmas-trees': { sheet: '/art/actions/christmas-trees.png', frames: 10, fps: 7, frameW: 72, anchor: { x: 24, y: 58 }, scene: '/art/side/active/christmas-trees.png', approachScale: 0.640625 },
+	'auction-lane-driver': { sheet: '/art/actions/auction-lane-driver.png', frames: 10, fps: 7, frameW: 52, anchor: { x: 32, y: 62 }, scene: '/art/side/active/auction-lane-driver.png', approachScale: 0.484375 },
+	'prompt-templates': { sheet: '/art/actions/prompt-templates.png', frames: 10, fps: 7, frameW: 64, anchor: { x: 32, y: 57 }, scene: '/art/side/active/prompt-templates.png', approachScale: 0.625 },
+	'tutor': { sheet: '/art/actions/tutor.png', frames: 10, fps: 7, frameW: 80, anchor: { x: 27, y: 52 }, scene: '/art/side/active/tutor.png', approachScale: 0.65625 },
+	'background-actor': { sheet: '/art/actions/background-actor.png', frames: 10, fps: 7, frameW: 64, anchor: { x: 33, y: 59 }, scene: '/art/side/active/background-actor.png', approachScale: 0.546875 },
+	'csc-security': { sheet: '/art/actions/csc-security.png', frames: 10, fps: 7, frameW: 48, anchor: { x: 39, y: 64 }, scene: '/art/side/active/csc-security.png', approachScale: 0.609375 },
+	'relaysyn': { sheet: '/art/actions/relaysyn.png', frames: 10, fps: 7, frameW: 88, anchor: { x: 19, y: 55 }, scene: '/art/side/active/relaysyn.png', approachScale: 0.578125 },
+};

@@ -1,6 +1,6 @@
 ## Design handoff
 
-If you are here to illustrate or redesign the world, start with `design-handoff/README.md`. It holds the brief, the rules Slade has set, the art sizes and formats, every world and stop, and how finished art plugs into the code.
+Read `design-handoff/README.md` for the original brief, then `design-handoff/delivered.md` for the current flat map, confirmed bedroom and cars, artwork, animation contracts and editing entry points. Use the continuation guide for implementation details.
 
 ## Development
 

@@ -6,30 +6,26 @@ interface Props {
 }
 const { world = false } = Astro.props;
 const showContact = import.meta.env.DEV || contact.hasLinks || contact.hasForm;
+const path = Astro.url.pathname;
 ---
 
 <header class="hud">
-	{
-		world ? (
-			<a class="hud__home" href="#top" data-to-top>
-				{site.name}
-			</a>
-		) : (
-			<a class="hud__home" href="/">
-				← The world
-			</a>
-		)
-	}
+	<a class="hud__home" href={world ? '#top' : '/'} data-to-top={world || undefined}>
+		<img src="/art/ui/portrait.png" width="25" height="25" alt="" />
+		<span>{world ? site.name : '← The world'}</span>
+	</a>
 	<nav aria-label="Site">
-		<a href="/writings/">Writings</a>
-		<a href="/resume/">Resume</a>
-		{
-			showContact && (
-				<button type="button" data-open-contact>
-					Contact
-				</button>
-			)
-		}
+		<a href="/writings/" aria-current={path.startsWith('/writings/') ? 'page' : undefined}>
+			<img src="/art/ui/writings.png" alt="" width="13" height="13" />Writings
+		</a>
+		<a href="/resume/" aria-current={path === '/resume/' ? 'page' : undefined}>
+			<img src="/art/ui/resume.png" alt="" width="13" height="13" />Resume
+		</a>
+		{showContact && (
+			<button type="button" data-open-contact>
+				<img src="/art/ui/contact.png" alt="" width="13" height="13" />Contact
+			</button>
+		)}
 	</nav>
 </header>
 
@@ -38,7 +34,10 @@ const showContact = import.meta.env.DEV || contact.hasLinks || contact.hasForm;
 		<div class="hud__status" aria-hidden="true">
 			<div class="hud__left">
 				<ul class="hud__gigs" id="hud-gigs" />
-				<span class="hud__chip" id="hud-zone" />
+				<div class="hud__period">
+					<span class="hud__chip" id="hud-zone" />
+					<span class="hud__chip hud__chip--school" id="hud-school" />
+				</div>
 			</div>
 			<span class="hud__chip hud__chip--quests" id="hud-quests" />
 		</div>

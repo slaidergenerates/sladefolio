@@ -1,5 +1,7 @@
 # Sladefolio: design handoff
 
+For work on the running site, read [the implementation handoff](delivered.md) alongside this original design brief. It records the final bedroom, driveway, artwork, eight-frame walk cycles and scene-specific quest actions.
+
 This folder is the brief for whoever illustrates and redesigns the world. Read this file first; the others go deeper.
 
 ## What the site is
